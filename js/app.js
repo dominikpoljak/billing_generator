@@ -35,7 +35,7 @@ const NAV = [
 function shell() {
   app.innerHTML = String(html`
     <header class="topbar"><div class="topbar-in">
-      <a class="brand" href="#/"><span class="brand-mark">${icon('mark')}</span><span class="brand-name">Ordinacija</span></a>
+      <a class="brand" href="#/"><span class="brand-mark"><span class="emoji-mark" aria-hidden="true">🩺</span></span><span class="brand-name">Ordinacija</span></a>
       <nav class="nav">${NAV.map(([k, href, label, ic]) => html`<a href="${href}" data-nav="${k}">${icon(ic)}<span>${label}</span></a>`)}</nav>
       <button class="btn ghost small logout" id="lock" title="Odjava s ovog računala">${icon('logout')}<span>Odjava</span></button>
     </div></header>

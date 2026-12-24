@@ -16,7 +16,7 @@ export function renderSetup(root, done) {
     root.innerHTML = String(html`
       <div class="center-page">
         <div class="card setup">
-          <div class="brand big"><span class="brand-mark">${icon('mark')}</span><span class="brand-name">Ordinacija</span></div>
+          <div class="brand big"><span class="brand-mark"><span class="emoji-mark" aria-hidden="true">🩺</span></span><span class="brand-name">Ordinacija</span></div>
           ${step ? html`<ol class="steps">${['Lozinka', 'Podaci ordinacije', 'Početno stanje'].map((s, i) => html`<li class="${i + 1 === step ? 'on' : i + 1 < step ? 'done' : ''}">${s}</li>`)}</ol>` : ''}
           ${inner}
         </div>
@@ -201,7 +201,7 @@ export function renderLock(root, done) {
   root.innerHTML = String(html`
     <div class="center-page">
       <div class="card lock">
-        <div class="lock-mark">${icon('mark')}</div>
+        <div class="lock-mark"><span class="emoji-mark" aria-hidden="true">🩺</span></div>
         <h1>Dobro došli natrag</h1>
         <p class="muted">Upiši lozinku za ulaz u Ordinaciju.</p>
         <form id="f" class="form-grid one">

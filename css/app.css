@@ -448,3 +448,9 @@ details .tbl { margin-top: .75rem; }
   .tbl td.clip { max-width: 160px; }
   #q { width: 100%; }
 }
+
+/* Brand mark: the stethoscope emoji, without the tile behind it. */
+.brand-mark, .brand.big .brand-mark, .lock-mark { background: none !important; box-shadow: none !important; width: auto; height: auto; border-radius: 0; }
+.emoji-mark { font-size: 1.55rem; line-height: 1; display: block; }
+.brand.big .emoji-mark { font-size: 1.8rem; }
+.lock-mark .emoji-mark { font-size: 3rem; }
