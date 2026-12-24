@@ -454,3 +454,30 @@ details .tbl { margin-top: .75rem; }
 .emoji-mark { font-size: 1.55rem; line-height: 1; display: block; }
 .brand.big .emoji-mark { font-size: 1.8rem; }
 .lock-mark .emoji-mark { font-size: 3rem; }
+
+/* ---------- GenePlanet import ---------- */
+.modal.modal-xl { width: min(1100px, 100%); }
+.gp-steps { margin: .25rem 0 1rem; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--text-2); }
+.gp-steps b { color: var(--text); }
+.gp-steps kbd { font: 600 .8rem/1 inherit; padding: .2rem .4rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); }
+.bookmarklet {
+  display: inline-flex; align-items: center; gap: .4rem; margin-left: .35rem; padding: .35rem .8rem;
+  border-radius: 999px; background: var(--accent); color: #fff !important; font-weight: 600; text-decoration: none;
+  cursor: grab; box-shadow: 0 2px 8px -2px rgba(21, 86, 80, .5);
+}
+.bookmarklet .ico { width: 15px; height: 15px; }
+.gp-toolbar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+.gp-toolbar label { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .9rem; color: var(--text-2); }
+.gp-toolbar input { width: auto; }
+.gp-table-wrap { max-height: 52vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.gp-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-2, #faf8f4); }
+.gp-table td { vertical-align: middle; }
+.gp-table select { min-width: 170px; padding-top: .35rem; padding-bottom: .35rem; height: auto; }
+.gp-table tr.is-on td { background: var(--accent-soft, #e3f0ed); }
+.gp-table tr.is-billed td { opacity: .55; }
+.gp-table .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .85rem; }
+.gp-split { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 1rem 0 .25rem; }
+.link-btn.inline { margin: 0 0 0 .4rem; }
+.gp-split .check { flex: 0 0 auto; }
+.gp-split input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
+.gp-table select { min-width: 280px; }

@@ -3,6 +3,7 @@ import { html, $, eur, money, fmtDate, parseNum, round2, uid, thisYear, MONTHS, 
 import * as store from '../store.js';
 import { PRIVATE, payerName, formatInvoiceNumber, nextInvoiceSeq } from '../model.js';
 import { WrongPassword } from '../crypto.js';
+import { bookmarkletLink } from './gpimport.js';
 import { SERIES_COLORS } from '../chart.js';
 import { formDialog, fieldHTML, readForm, toast, confirmDialog, icon } from '../ui.js';
 
@@ -21,7 +22,7 @@ export function renderSettings(root, ctx) {
   root.innerHTML = String(html`
     <div class="page-head"><div><h1>Postavke</h1><p class="page-sub">Usluge, cijene, tvrtke, podaci ordinacije i sigurnosna kopija</p></div></div>
     <nav class="toc">
-      <a href="#s-backup" data-scroll>${icon('shield')}Sigurnosna kopija</a><a href="#s-services" data-scroll>${icon('tag')}Usluge i cijene</a><a href="#s-companies" data-scroll>${icon('building')}Tvrtke</a>
+      <a href="#s-backup" data-scroll>${icon('shield')}Sigurnosna kopija</a><a href="#s-services" data-scroll>${icon('tag')}Usluge i cijene</a><a href="#s-companies" data-scroll>${icon('building')}Tvrtke</a><a href="#s-geneplanet" data-scroll>${icon('inbox')}GenePlanet uvoz</a>
       <a href="#s-opening" data-scroll>${icon('history')}Početno stanje</a><a href="#s-practice" data-scroll>${icon('report')}Podaci ordinacije</a><a href="#s-numbers" data-scroll>${icon('hash')}Brojevi računa</a><a href="#s-security" data-scroll>${icon('lock')}Odjava i brisanje</a>
     </nav>
 
@@ -50,6 +51,17 @@ export function renderSettings(root, ctx) {
             <td class="num"><button class="btn small" data-svc="${x.id}">${icon('edit')}Uredi</button></td>
           </tr>`)}</tbody>
       </table>
+    </section>
+
+    <section class="card" id="s-geneplanet">
+      <div class="card-head"><h2 class="h-ico">${icon('inbox')}GenePlanet uvoz</h2></div>
+      <p>Gumb koji s GenePlaneta jednim klikom prenosi pacijentice (ime, barkod, vrstu testa) u novi račun. Podaci ne idu nikamo, samo se kopiraju s te stranice u ovu aplikaciju.</p>
+      <ol class="gp-steps">
+        <li>Ako ne vidiš traku s oznakama u Chromeu, pritisni <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>B</kbd>.</li>
+        <li>Mišem <b>povuci</b> ovaj gumb u traku s oznakama: ${bookmarkletLink()}</li>
+        <li>Na <b>doctors.geneplanet.com → Patients</b> klikni oznaku „➜ Račun“, pa ovdje u <a href="#/racuni">Računima</a> klikni „Uvezi iz GenePlaneta“.</li>
+      </ol>
+      ${Object.keys(state.gpMap || {}).length ? html`<p class="muted small">Zapamćeno ${Object.keys(state.gpMap).length} GenePlanet usluga. <button class="link-btn inline" id="gp-forget">Zaboravi odabire</button></p>` : ''}
     </section>
 
     <section class="card" id="s-companies">
@@ -144,6 +156,9 @@ export function renderSettings(root, ctx) {
       },
     });
   };
+
+  const gpForget = $('#gp-forget', root);
+  if (gpForget) gpForget.onclick = () => { store.update((st) => { st.gpMap = {}; }); toast('Odabiri zaboravljeni'); rerender(); };
 
   // ---- services
   const editService = (svc) => {

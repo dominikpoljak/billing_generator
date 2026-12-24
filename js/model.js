@@ -35,14 +35,15 @@ export function emptyState() {
     vatId: 'VAT: SI33554030',
     vatNote: 'Oslobođeno plaćanja PDV-a prema čl. 17, st. 1 Zakona o PDV-u.',
   };
-  const nifty = (variant, price) => ({
+  // GenePlanet fees (honorar ordinacije, ne EUP cijena za pacijenticu).
+  const gp = (name, price, test = name) => ({
     id: uid(),
-    name: `NIFTY ${variant}`,
+    name,
     price,
     payerId: geneplanet.id,
     unit: 'kom',
-    lineText: 'Medicinsko liječničko savjetovanje uz test NIFTY',
-    descriptionText: `Konzultacije za test NIFTY ${variant} s pacijenticom`,
+    lineText: `Medicinsko liječničko savjetovanje uz test ${test.startsWith('NIFTY') ? 'NIFTY' : test}`,
+    descriptionText: `Konzultacije za test ${test} s pacijenticom`,
     needsPatients: true,
     archived: false,
   });
@@ -61,10 +62,18 @@ export function emptyState() {
     counters: {}, // { "2026": 39 } = zadnji broj izdan izvan aplikacije
     companies: [geneplanet],
     services: [
-      nifty('Basic', 159.27),
-      nifty('Standard', 172.54),
-      nifty('Plus', 199.08),
-      nifty('Pro', 260.0),
+      gp('NIFTY Basic', 159.27),
+      gp('NIFTY Standard', 172.54),
+      gp('NIFTY Twins', 172.54),
+      gp('NIFTY Plus', 199.08),
+      gp('NIFTY Pro', 260.0),
+      gp('NIFTY Pro Twins', 260.0),
+      gp('NIFTY Premium', 400.0),
+      gp('NIFTY Rh', 20.0),
+      gp('NIFTY CF & SMA', 30.0),
+      gp('NIFTY Combo (CF & SMA + Rh)', 45.0, 'NIFTY Combo'),
+      gp('Venisafe Materna add-on', 40.0, 'Venisafe Materna'),
+      gp('Venisafe Materna', 70.0),
       priv('3D ultrazvuk', 0),
       priv('Ginekološki pregled', 0),
       priv('Sistematski pregled', 0),
@@ -83,6 +92,7 @@ export function migrate(s) {
   s.settings = { ...base.settings, ...(s.settings || {}) };
   s.settings.issuer = { ...defaultIssuer(), ...(s.settings.issuer || {}) };
   s.counters ||= {};
+  s.gpMap ||= {};
   s.schema = SCHEMA;
   return s;
 }

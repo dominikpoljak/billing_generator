@@ -7,6 +7,7 @@ import {
 } from '../model.js';
 import { invoiceDoc, printDoc, fitPaper } from '../docs.js';
 import { toast, confirmDialog, emptyState, icon } from '../ui.js';
+import { openGeneplanetImport, takePendingDraft } from './gpimport.js';
 
 let listYear = null;
 
@@ -23,6 +24,7 @@ export function renderInvoiceList(root, { state }) {
       <div class="row">
         <select id="year" class="select-auto" aria-label="Godina">${years.map((y) => html`<option ${y === listYear ? 'selected' : ''}>${y}</option>`)}</select>
         <button class="btn" id="csv" ${list.length ? '' : 'disabled'}>${icon('download')}Izvoz u Excel</button>
+        <button class="btn" id="gp-import">${icon('inbox')}Uvezi iz GenePlaneta</button>
         <a class="btn primary" href="#/racuni/novi">${icon('plus')}Novi račun</a>
       </div>
     </div>
@@ -56,6 +58,7 @@ export function renderInvoiceList(root, { state }) {
       renderInvoiceList(root, { state: store.getState() });
     };
   });
+  $('#gp-import', root).onclick = () => openGeneplanetImport();
   const csv = $('#csv', root);
   if (csv) csv.onclick = () => exportCSV(list, listYear);
 }
@@ -124,6 +127,8 @@ export function renderInvoiceEdit(root, { state, params }) {
     const src = dupId && state.invoices.find((i) => i.id === dupId);
     draft = newInvoiceDraft(state, src?.companyId || state.companies[0]?.id, nowLocal());
     if (src) draft.items = structuredClone(src.items).map((it) => ({ ...it, patients: it.needsPatients ? [{ name: '', barcode: '' }] : [] }));
+    const fromGp = takePendingDraft();
+    if (fromGp) draft = fromGp;
   }
 
   if (!state.companies.length) {
