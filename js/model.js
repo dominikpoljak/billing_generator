@@ -93,6 +93,7 @@ export function migrate(s) {
   s.settings.issuer = { ...defaultIssuer(), ...(s.settings.issuer || {}) };
   s.counters ||= {};
   s.gpMap ||= {};
+  s.gpBilled ||= {}; // barcodes billed outside the app (old Word invoices)
   s.schema = SCHEMA;
   return s;
 }

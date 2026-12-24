@@ -481,3 +481,6 @@ details .tbl { margin-top: .75rem; }
 .gp-split .check { flex: 0 0 auto; }
 .gp-split input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
 .gp-table select { min-width: 280px; }
+.gp-note { background: var(--warn-bg, #fff4dc); border: 1px solid #f0d9a8; color: #6b4a00; border-radius: 12px; padding: .8rem 1rem; margin-bottom: 1rem; line-height: 1.5; }
+.gp-lead { color: var(--text-2); margin: 0 0 .75rem; }
+.modal-xl .modal-foot .ghost { margin-right: auto; }

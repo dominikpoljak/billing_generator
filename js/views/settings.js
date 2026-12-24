@@ -62,6 +62,7 @@ export function renderSettings(root, ctx) {
         <li>Na <b>doctors.geneplanet.com → Patients</b> klikni oznaku „➜ Račun“, pa ovdje u <a href="#/racuni">Računima</a> klikni „Uvezi iz GenePlaneta“.</li>
       </ol>
       ${Object.keys(state.gpMap || {}).length ? html`<p class="muted small">Zapamćeno ${Object.keys(state.gpMap).length} GenePlanet usluga. <button class="link-btn inline" id="gp-forget">Zaboravi odabire</button></p>` : ''}
+      ${Object.keys(state.gpBilled || {}).length ? html`<p class="muted small">${Object.keys(state.gpBilled).length} pacijentica označeno kao „već naplaćeno ranije“. <button class="link-btn inline" id="gp-unbill">Poništi te oznake</button></p>` : ''}
     </section>
 
     <section class="card" id="s-companies">
@@ -157,6 +158,12 @@ export function renderSettings(root, ctx) {
     });
   };
 
+  const gpUnbill = $('#gp-unbill', root);
+  if (gpUnbill) gpUnbill.onclick = async () => {
+    if (!(await confirmDialog('Poništiti oznake „već naplaćeno ranije“? Te pacijentice ponovo će se nuditi pri uvozu.', { ok: 'Poništi' }))) return;
+    store.update((st) => { st.gpBilled = {}; });
+    rerender();
+  };
   const gpForget = $('#gp-forget', root);
   if (gpForget) gpForget.onclick = () => { store.update((st) => { st.gpMap = {}; }); toast('Odabiri zaboravljeni'); rerender(); };
 

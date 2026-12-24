@@ -2,7 +2,7 @@
 import { html, $, fmtDate, nowLocal, today, money } from '../util.js';
 import * as store from '../store.js';
 import { modal, toast, icon } from '../ui.js';
-import { parsePayload, niceName, billedBarcodes, guessServices, SKIP, BOOKMARKLET_HREF } from '../geneplanet.js';
+import { parsePayload, niceName, billedBarcodes, guessServices, SKIP, BOOKMARKLET_HREF, BILLED_OUTSIDE } from '../geneplanet.js';
 import { itemFromService, newInvoiceDraft, finalizeInvoice, nextInvoiceSeq } from '../model.js';
 
 let pending = null; // draft handed to the invoice editor
@@ -46,6 +46,8 @@ function pasteDialog() {
 function choose(payload) {
   const state = store.getState();
   const billed = billedBarcodes(state);
+  // First time nothing is known about the old Word invoices, so nothing is pre-selected.
+  const firstTime = billed.size === 0;
   const services = state.services.filter((s) => !s.archived);
   // Start the list at the newest patient that is already on an invoice (everything after it is new).
   // First time (nothing billed through the app yet): from the start of this month.
@@ -63,7 +65,7 @@ function choose(payload) {
       onInvoice,
       ids,
       auto: guessServices({ ...state, gpMap: {} }, r.service),
-      checked: !onInvoice && !/cancel/i.test(r.status) && Array.isArray(ids) && ids.length > 0,
+      checked: !firstTime && !onInvoice && !/cancel/i.test(r.status) && Array.isArray(ids) && ids.length > 0,
     };
   });
 
@@ -72,8 +74,9 @@ function choose(payload) {
     wide: true,
     body: html`<div id="gp-body"></div>`,
     actions: [
+      { label: 'Označi odabrane kao već naplaćene', kind: 'ghost', onClick: () => { markBilled(); return false; } },
       { label: 'Odustani' },
-      { label: 'Napravi račun', kind: 'primary', onClick: () => create(m) },
+      { label: 'Napravi račun od odabranih', kind: 'primary', onClick: () => create(m) },
     ],
   });
   m.el.querySelector('.modal').classList.add('modal-xl');
@@ -89,6 +92,11 @@ function choose(payload) {
     const chosen = vis.filter((r) => r.checked);
     const hidden = rows.length - vis.length;
     $('#gp-body', m.el).innerHTML = String(html`
+      ${firstTime && !rows.some((r) => r.onInvoice) ? html`<div class="gp-note">
+        <b>Prvi uvoz.</b> Aplikacija još ne zna koje su pacijentice već naplaćene starim Word računima.
+        Kvačicom odaberi te stare pacijentice i klikni <b>„Označi odabrane kao već naplaćene“</b>. One više neće biti ponuđene.
+        Zatim odaberi one koje idu na novi račun i klikni <b>„Napravi račun od odabranih“</b>.
+      </div>` : html`<p class="gp-lead">Kvačicom su označene pacijentice koje još nisu naplaćene, i one idu na novi račun. Sive su već na nekom računu.</p>`}
       <div class="gp-toolbar">
         <label>Vađenje krvi od <input type="date" id="gp-from" value="${from}"></label>
         <span class="muted small">${vis.length} prikazano${hidden ? `, ${hidden} starijih skriveno` : ''} · odabrano <b>${chosen.length}</b></span>
@@ -99,7 +107,7 @@ function choose(payload) {
           <tbody>${vis.map((r) => html`
             <tr class="${r.onInvoice ? 'is-billed' : ''} ${r.checked ? 'is-on' : ''}" data-bc="${r.barcode}">
               <td><input type="checkbox" data-pick ${r.checked ? 'checked' : ''} aria-label="Odaberi ${r.name}"></td>
-              <td><b>${r.name}</b>${r.onInvoice ? html`<div class="small warn-text">već na računu ${r.onInvoice}</div>` : ''}${/cancel/i.test(r.status) ? html`<div class="small warn-text">otkazano</div>` : ''}</td>
+              <td><b>${r.name}</b>${r.onInvoice ? html`<div class="small warn-text">${r.onInvoice === BILLED_OUTSIDE ? 'već naplaćeno ranije' : `već na računu ${r.onInvoice}`}</div>` : ''}${/cancel/i.test(r.status) ? html`<div class="small warn-text">otkazano</div>` : ''}</td>
               <td class="mono">${r.barcode}</td>
               <td class="nowrap">${r.date ? fmtDate(r.date) : '–'}</td>
               <td class="small">${r.service}</td>
@@ -135,6 +143,18 @@ function choose(payload) {
         render();
       };
     });
+  }
+
+  function markBilled() {
+    const picked = visible().filter((r) => r.checked);
+    if (!picked.length) { toast('Prvo kvačicom odaberi pacijentice koje su već naplaćene.', 'err'); return; }
+    store.update((st) => {
+      st.gpBilled ||= {};
+      picked.forEach((r) => { st.gpBilled[r.barcode.toUpperCase()] = r.date || true; });
+    });
+    picked.forEach((r) => { r.onInvoice = BILLED_OUTSIDE; r.checked = false; });
+    toast(`${picked.length} označeno kao već naplaćeno`);
+    render();
   }
 
   function create(mm) {

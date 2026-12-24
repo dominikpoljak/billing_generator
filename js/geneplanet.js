@@ -64,8 +64,10 @@ export function niceName(s) {
 }
 
 // barcode -> invoice number, for every patient already on an invoice
+export const BILLED_OUTSIDE = 'ranije (Word)';
 export function billedBarcodes(state) {
   const m = new Map();
+  for (const bc of Object.keys(state.gpBilled || {})) m.set(bc, BILLED_OUTSIDE);
   for (const inv of state.invoices) {
     for (const it of inv.items) for (const p of it.patients || []) if (p.barcode) m.set(p.barcode.trim().toUpperCase(), inv.number);
   }
