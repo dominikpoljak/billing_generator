@@ -484,3 +484,4 @@ details .tbl { margin-top: .75rem; }
 .gp-note { background: var(--warn-bg, #fff4dc); border: 1px solid #f0d9a8; color: #6b4a00; border-radius: 12px; padding: .8rem 1rem; margin-bottom: 1rem; line-height: 1.5; }
 .gp-lead { color: var(--text-2); margin: 0 0 .75rem; }
 .modal-xl .modal-foot .ghost { margin-right: auto; }
+.gp-summary { margin-top: 1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--accent-soft, #e3f0ed); color: var(--text); }

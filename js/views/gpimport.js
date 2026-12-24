@@ -46,8 +46,6 @@ function pasteDialog() {
 function choose(payload) {
   const state = store.getState();
   const billed = billedBarcodes(state);
-  // First time nothing is known about the old Word invoices, so nothing is pre-selected.
-  const firstTime = billed.size === 0;
   const services = state.services.filter((s) => !s.archived);
   // Start the list at the newest patient that is already on an invoice (everything after it is new).
   // First time (nothing billed through the app yet): from the start of this month.
@@ -65,7 +63,7 @@ function choose(payload) {
       onInvoice,
       ids,
       auto: guessServices({ ...state, gpMap: {} }, r.service),
-      checked: !firstTime && !onInvoice && !/cancel/i.test(r.status) && Array.isArray(ids) && ids.length > 0,
+      checked: false, // invoices are made in order: everything is assumed billed unless ticked
     };
   });
 
@@ -74,9 +72,8 @@ function choose(payload) {
     wide: true,
     body: html`<div id="gp-body"></div>`,
     actions: [
-      { label: 'Označi odabrane kao već naplaćene', kind: 'ghost', onClick: () => { markBilled(); return false; } },
       { label: 'Odustani' },
-      { label: 'Napravi račun od odabranih', kind: 'primary', onClick: () => create(m) },
+      { label: 'Napravi račune', kind: 'primary', onClick: () => create(m) },
     ],
   });
   m.el.querySelector('.modal').classList.add('modal-xl');
@@ -87,16 +84,24 @@ function choose(payload) {
   const comboLabel = (ids) => `${ids.map((id) => svcOf(id)?.name).join(' + ')} (${money(ids.reduce((a, id) => a + (svcOf(id)?.price || 0), 0))} €)`;
   const selValue = (r) => (r.ids === SKIP ? SKIP : !ok(r) ? '' : r.ids.length > 1 ? 'combo' : r.ids[0]);
 
+  // "NIFTY Pro: 3 pacijentice · NIFTY Plus: 1" -> one invoice per group
+  function summary(chosen) {
+    const by = new Map();
+    for (const r of chosen) {
+      if (!ok(r)) continue;
+      const name = svcOf(r.ids[0])?.name || '?';
+      by.set(name, (by.get(name) || 0) + 1);
+    }
+    const n = by.size;
+    return html`Napravit će se <b>${n} ${n === 1 ? 'račun' : n < 5 ? 'računa' : 'računa'}</b>: ${[...by].map(([k, v], i) => html`${i ? ' · ' : ''}${k} (${v})`)}`;
+  }
+
   function render() {
     const vis = visible();
     const chosen = vis.filter((r) => r.checked);
     const hidden = rows.length - vis.length;
     $('#gp-body', m.el).innerHTML = String(html`
-      ${firstTime && !rows.some((r) => r.onInvoice) ? html`<div class="gp-note">
-        <b>Prvi uvoz.</b> Aplikacija još ne zna koje su pacijentice već naplaćene starim Word računima.
-        Kvačicom odaberi te stare pacijentice i klikni <b>„Označi odabrane kao već naplaćene“</b>. One više neće biti ponuđene.
-        Zatim odaberi one koje idu na novi račun i klikni <b>„Napravi račun od odabranih“</b>.
-      </div>` : html`<p class="gp-lead">Kvačicom su označene pacijentice koje još nisu naplaćene, i one idu na novi račun. Sive su već na nekom računu.</p>`}
+      <p class="gp-lead">Kvačicom označi pacijentice <b>za koje treba napraviti račun</b>. Za ostale se pretpostavlja da su već naplaćene i više se neće nuditi. Svaka vrsta testa (Pro, Plus, Standard…) dobiva svoj račun.</p>
       <div class="gp-toolbar">
         <label>Vađenje krvi od <input type="date" id="gp-from" value="${from}"></label>
         <span class="muted small">${vis.length} prikazano${hidden ? `, ${hidden} starijih skriveno` : ''} · odabrano <b>${chosen.length}</b></span>
@@ -122,10 +127,7 @@ function choose(payload) {
         </table>
       </div>
       ${vis.length === 0 ? html`<p class="muted">Nema pacijentica od tog datuma. Pomakni datum unatrag.</p>` : ''}
-      <div class="gp-split">
-        <label class="check"><input type="radio" name="gp-split" value="one" checked> Jedan račun sa svim testovima</label>
-        <label class="check"><input type="radio" name="gp-split" value="per"> Poseban račun za svaku vrstu testa</label>
-      </div>
+      ${chosen.length ? html`<div class="gp-summary">${summary(chosen)}</div>` : ''}
       <p class="muted small">Paketi se naplaćuju po dijelovima (npr. NIFTY Pro + CF & SMA). Ako nešto promijeniš u „Naplati kao“, odabir se pamti za idući put. Cijene se mijenjaju u Postavke → Usluge.</p>
       <p class="form-error" hidden></p>`);
 
@@ -145,18 +147,6 @@ function choose(payload) {
     });
   }
 
-  function markBilled() {
-    const picked = visible().filter((r) => r.checked);
-    if (!picked.length) { toast('Prvo kvačicom odaberi pacijentice koje su već naplaćene.', 'err'); return; }
-    store.update((st) => {
-      st.gpBilled ||= {};
-      picked.forEach((r) => { st.gpBilled[r.barcode.toUpperCase()] = r.date || true; });
-    });
-    picked.forEach((r) => { r.onInvoice = BILLED_OUTSIDE; r.checked = false; });
-    toast(`${picked.length} označeno kao već naplaćeno`);
-    render();
-  }
-
   function create(mm) {
     const err = $('.form-error', mm.el);
     const fail = (t) => { err.hidden = false; err.textContent = t; return false; };
@@ -164,10 +154,13 @@ function choose(payload) {
     if (!picked.length) return fail('Odaberi barem jednu pacijenticu.');
     const missing = picked.find((r) => !ok(r));
     if (missing) return fail(`Za „${missing.name}“ odaberi uslugu (stupac „Naplati kao“).`);
-    const split = mm.el.querySelector('input[name=gp-split]:checked').value === 'per';
 
-    // Remember package -> service choices.
+    // Remember package -> service choices; every visible patient that was not ticked is
+    // assumed to be billed already, so it is not offered again.
+    const unpicked = visible().filter((r) => !r.checked && !r.onInvoice);
     store.update((s) => {
+      s.gpBilled ||= {};
+      unpicked.forEach((r) => { s.gpBilled[r.barcode.toUpperCase()] = r.date || true; });
       s.gpMap ||= {};
       rows.forEach((r) => { if (r.ids === SKIP || ok(r)) s.gpMap[r.service] = r.ids; });
     });
@@ -178,7 +171,7 @@ function choose(payload) {
     for (const r of [...picked].reverse()) {
       // With "per test" the main test decides the invoice; add-ons (Rh, CF & SMA…) go with it.
       const main = st.services.find((s) => s.id === r.ids[0]);
-      const key = split ? `${main.payerId}|${main.id}` : main.payerId;
+      const key = `${main.payerId}|${main.id}`; // every product group gets its own invoice
       if (!groups.has(key)) groups.set(key, { payerId: main.payerId, items: new Map() });
       const g = groups.get(key);
       for (const id of r.ids) {
