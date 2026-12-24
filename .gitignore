@@ -1,0 +1,6 @@
+# Plain-text practice data and signature: only the encrypted js/seed.js is committed.
+scripts/seed-data.json
+scripts/signature.png
+primjer.pdf
+*.pdf
+.DS_Store

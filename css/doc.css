@@ -1,0 +1,61 @@
+/* Printable documents (invoice, report) + print rules. Owned separately from app.css. */
+/* ---------- documents (screen preview) ---------- */
+.paper-wrap { overflow-x: auto; padding: .5rem 0 1rem; }
+.paper { background: #fff; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 18mm 18mm 16mm; box-shadow: 0 2px 16px rgba(0, 0, 0, .12); border-radius: 2px; color: #000; }
+.paper.small { width: 100%; min-height: 0; aspect-ratio: 210 / 297; padding: 0; overflow: hidden; position: relative; }
+.paper.small > .doc { position: absolute; top: 0; left: 0; width: 210mm; min-height: 297mm; padding: 18mm 18mm 16mm; transform-origin: top left; transform: scale(var(--s, .62)); }
+
+.doc { font-family: "Times New Roman", Georgia, serif; font-size: 11.5pt; line-height: 1.4; color: #000; display: flex; flex-direction: column; }
+.doc p { margin: 0 0 .7em; }
+.doc .muted { color: #444; }
+.doc-sign { margin-top: 40px; margin-left: auto; text-align: center; min-width: 45%; }
+
+/* ---- invoice: mirrors the old Word template (Calibri 11, right-aligned issuer, grey table header) ---- */
+.doc-invoice { font-family: Calibri, Carlito, "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.5; }
+.inv-issuer { text-align: right; line-height: 1.8; }
+.inv-buyer { margin-top: 22px; line-height: 1.55; }
+.inv-title { font-size: 10pt; font-weight: 400; text-align: center; margin: 36px 0 0; padding: 6px 0; border-top: 1px solid #000; border-bottom: 1px solid #000; font-family: inherit; }
+.inv-meta { text-align: right; margin-top: 14px; line-height: 1.8; }
+.inv-table { width: 100%; border-collapse: collapse; margin-top: 44px; }
+.inv-table th { background: #d9d9d9; font-weight: 700; padding: 6px 8px; line-height: 1.25; border-bottom: 1px solid #a6a6a6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.inv-table td { padding: 8px 8px; line-height: 1.35; border-bottom: 1px solid #000; vertical-align: middle; }
+.inv-table th, .inv-table td { text-align: center; }
+.inv-table .l { text-align: left; }
+.inv-table td:not(.l), .inv-table th:not(.l) { white-space: nowrap; }
+.inv-table .c-no { width: 6%; }
+.inv-table .c-svc { width: 26%; }
+.inv-table .c-amt { width: 17%; }
+.inv-totals { margin: 6px 0 0 auto; border-collapse: collapse; width: 46%; }
+.inv-totals td { padding: 8px 8px; text-align: center; white-space: nowrap; }
+.inv-totals td:first-child { text-align: right; padding-right: 22px; }
+.inv-totals td:last-child { width: 36%; }
+.inv-totals tr + tr td { border-top: 1px solid #000; }
+.inv-totals .grand td { background: #d9d9d9; font-weight: 700; border-bottom: 1px solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.inv-text { margin-top: 40px; }
+.inv-text p { margin: 0; }
+.inv-text p.indent { padding-left: .6em; }
+.inv-text p.gap { margin-top: 2.3em; }
+.inv-sign { margin: 28px 0 0 auto; text-align: right; break-inside: avoid; }
+.inv-sign img { display: block; width: 31mm; margin: 6px 24mm 0 auto; }
+.inv-sign .code { font-size: 9pt; color: #444; }
+
+.doc-report { min-height: 100%; }
+.rep-head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px; }
+.rep-practice { font-weight: 700; font-size: 13pt; letter-spacing: .03em; }
+.rep-doctor { font-size: 12pt; }
+.rep-patient { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 11pt; }
+.rep-patient td { padding: 3px 4px; width: 50%; vertical-align: top; }
+.rep-title { text-align: center; font-size: 12.5pt; margin: 6px 0 16px; text-decoration: underline; font-family: inherit; }
+.rep-sec h3 { font-size: 11.5pt; margin: 0 0 2px; font-family: inherit; }
+.rep-sec p { margin: 0 0 12px; white-space: normal; }
+.rep-foot { margin-top: auto; padding-top: 24px; border-top: 1px solid #999; text-align: center; font-size: 9pt; color: #333; }
+
+/* ---------- print ---------- */
+#print-root { display: none; }
+@page { size: A4; margin: 13mm 22mm 12mm 19mm; }
+@media print {
+  html, body { background: #fff !important; }
+  body.printing > *:not(#print-root) { display: none !important; }
+  body.printing #print-root { display: block !important; }
+  #print-root .doc { min-height: calc(297mm - 26mm); }
+}
